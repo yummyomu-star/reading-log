@@ -1079,9 +1079,14 @@
       }
 
       // Google Sheets URL connection and sync logic
-      let syncUrl = '';
+      let syncUrl = 'https://script.google.com/macros/s/AKfycbwaIBsSd7VDS3sKWORg804maVjMXPTSWGFBfxslWloPPanNVKyADk_AcP7sC8P3RBFg/exec';
       try {
-        syncUrl = localStorage.getItem('google_sheets_sync_url') || 'https://script.google.com/macros/s/AKfycbwaIBsSd7VDS3sKWORg804maVjMXPTSWGFBfxslWloPPanNVKyADk_AcP7sC8P3RBFg/exec';
+        const savedUrl = localStorage.getItem('google_sheets_sync_url');
+        if (savedUrl && savedUrl.trim() !== '' && !savedUrl.startsWith('about:invalid') && savedUrl.startsWith('https://script.google.com')) {
+          syncUrl = savedUrl;
+        } else {
+          localStorage.setItem('google_sheets_sync_url', syncUrl);
+        }
         if (appsScriptUrlInput) {
           appsScriptUrlInput.value = syncUrl;
         }
