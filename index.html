@@ -1756,20 +1756,30 @@
           const datesDiv = document.createElement('div');
           datesDiv.className = 'date-info';
           datesDiv.style.marginTop = '8px';
-          datesDiv.style.display = 'flex';
-          datesDiv.style.flexWrap = 'wrap';
+          datesDiv.style.display = 'grid';
+          datesDiv.style.gridTemplateColumns = 'auto 1fr';
           datesDiv.style.gap = '6px';
           datesDiv.style.alignItems = 'center';
           datesDiv.style.fontSize = '12px';
           datesDiv.style.color = 'var(--muted)';
           
+          // Helper to extract YYYY-MM-DD from ISO Strings
+          function cleanDateValue(val) {
+            if (!val) return '';
+            const str = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+              return str.substring(0, 10);
+            }
+            return str;
+          }
+
           const startLabel = document.createElement('span');
           startLabel.textContent = '📅 เริ่ม:';
           datesDiv.appendChild(startLabel);
           
           const startInput = document.createElement('input');
           startInput.type = 'date';
-          startInput.value = book.startDate || '';
+          startInput.value = cleanDateValue(book.startDate);
           startInput.style.font = 'inherit';
           startInput.style.fontSize = '12px';
           startInput.style.padding = '2px 6px';
@@ -1785,12 +1795,12 @@
           datesDiv.appendChild(startInput);
           
           const endLabel = document.createElement('span');
-          endLabel.textContent = 'จบ:';
+          endLabel.textContent = '📅 จบ:';
           datesDiv.appendChild(endLabel);
           
           const endInput = document.createElement('input');
           endInput.type = 'date';
-          endInput.value = book.endDate || '';
+          endInput.value = cleanDateValue(book.endDate);
           endInput.style.font = 'inherit';
           endInput.style.fontSize = '12px';
           endInput.style.padding = '2px 6px';
