@@ -654,9 +654,9 @@
       border-bottom: 1px solid var(--border);
     }
 
-    @media (min-width: 640px) {
+    @media (min-width: 768px) {
       .filters-bar {
-        grid-template-columns: 2fr 1fr 1fr;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
         align-items: end;
       }
     }
@@ -858,11 +858,19 @@
           <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
             <div>
               <label for="start-date">วันที่เริ่มอ่าน</label>
-              <input type="date" id="start-date" style="width: 100%; font: inherit; font-size: 14.5px; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink);">
+              <div style="position: relative; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; min-height: 44px;">
+                <span id="form-start-date-text" style="font-size: 14.5px; color: var(--muted);">เลือกวันที่</span>
+                <span style="color: var(--muted); font-size: 14px;">📅</span>
+                <input type="date" id="start-date" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+              </div>
             </div>
             <div>
               <label for="end-date">วันที่อ่านจบ</label>
-              <input type="date" id="end-date" style="width: 100%; font: inherit; font-size: 14.5px; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink);">
+              <div style="position: relative; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; min-height: 44px;">
+                <span id="form-end-date-text" style="font-size: 14.5px; color: var(--muted);">เลือกวันที่</span>
+                <span style="color: var(--muted); font-size: 14px;">📅</span>
+                <input type="date" id="end-date" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+              </div>
             </div>
           </div>
 
@@ -916,7 +924,7 @@
         <div class="form-group" style="margin-bottom: var(--space-3);">
           <label for="apps-script-url" style="font-size: 13px;">ลิงก์ Google Apps Script Web App URL</label>
           <div style="display: flex; gap: var(--space-2);">
-            <input type="url" id="apps-script-url" placeholder="about:invalid#zPythonSafez" style="font-size: 13px; padding: 8px 10px;">
+            <input type="url" id="apps-script-url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size: 13px; padding: 8px 10px;">
             <button type="button" id="btn-save-sync-url" class="btn btn-primary" style="font-size: 13px; padding: 8px 14px;">เชื่อมต่อ</button>
           </div>
           <div id="sync-status" style="font-size: 12.5px; margin-top: 6px; color: var(--muted); display: flex; align-items: center; gap: 6px;">
@@ -966,6 +974,17 @@
             <option value="rating-asc">คะแนนดาว (น้อย -> มาก)</option>
           </select>
         </div>
+        <div>
+          <label>🖥️ รูปแบบการดู</label>
+          <div style="display: flex; gap: 4px; background: var(--surface-subtle); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px; height: 44px; align-items: center;">
+            <button type="button" id="btn-view-table" class="btn" style="flex: 1; padding: 6px; font-size: 13px; border: none; background: var(--brand); color: #fff; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; line-height: 1;">
+              📋 ตาราง
+            </button>
+            <button type="button" id="btn-view-grid" class="btn" style="flex: 1; padding: 6px; font-size: 13px; border: none; background: transparent; color: var(--ink-secondary); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; line-height: 1;">
+              🖼️ การ์ดปก
+            </button>
+          </div>
+        </div>
       </div>
 
       <div id="empty-state" class="empty-state">
@@ -993,6 +1012,10 @@
           </thead>
           <tbody id="book-table-body"></tbody>
         </table>
+      </div>
+
+      <div id="grid-container" style="display: none; padding: var(--space-6); background: var(--surface); border-top: 1px solid var(--border);">
+        <div id="book-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-6);"></div>
       </div>
     </section>
   </main>
@@ -1042,6 +1065,38 @@
       let books = [];
       let debounceTimer = null;
       let activeLookupController = null;
+      let currentViewMode = 'table'; // state for view mode ('table' or 'grid')
+
+      // Helper to extract YYYY-MM-DD from ISO Strings
+      function cleanDateValue(val) {
+        if (!val) return '';
+        const str = String(val).trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+          return str.substring(0, 10);
+        }
+        return str;
+      }
+
+      // Custom Date Formatter for dd mmm yyyy (Thai Buddhist Era)
+      function formatDateThai(dateStr) {
+        if (!dateStr) return 'เลือกวันที่';
+        try {
+          const parts = dateStr.split('-');
+          if (parts.length === 3) {
+            const day = parseInt(parts[2]);
+            const monthNamesThai = [
+              'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+              'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+            ];
+            const month = monthNamesThai[parseInt(parts[1]) - 1];
+            const year = parseInt(parts[0]) + 543;
+            return `${day} ${month} ${year}`;
+          }
+          return dateStr;
+        } catch (e) {
+          return dateStr;
+        }
+      }
 
       // Sync settings elements
       const btnToggleSync = document.getElementById('btn-toggle-sync');
@@ -1077,6 +1132,38 @@
           syncSettingsPanel.style.display = isHidden ? 'block' : 'none';
         });
       }
+
+      // View Toggle Listeners
+      const btnViewTable = document.getElementById('btn-view-table');
+      const btnViewGrid = document.getElementById('btn-view-grid');
+      const gridContainer = document.getElementById('grid-container');
+
+      function switchView(mode) {
+        currentViewMode = mode;
+        if (mode === 'table') {
+          btnViewTable.style.background = 'var(--brand)';
+          btnViewTable.style.color = '#fff';
+          btnViewGrid.style.background = 'transparent';
+          btnViewGrid.style.color = 'var(--ink-secondary)';
+          if (books.length > 0) {
+            tableContainer.style.display = 'block';
+            gridContainer.style.display = 'none';
+          }
+        } else {
+          btnViewGrid.style.background = 'var(--brand)';
+          btnViewGrid.style.color = '#fff';
+          btnViewTable.style.background = 'transparent';
+          btnViewTable.style.color = 'var(--ink-secondary)';
+          if (books.length > 0) {
+            gridContainer.style.display = 'block';
+            tableContainer.style.display = 'none';
+          }
+        }
+        renderTable();
+      }
+
+      btnViewTable.addEventListener('click', () => switchView('table'));
+      btnViewGrid.addEventListener('click', () => switchView('grid'));
 
       // Google Sheets URL connection and sync logic
       let syncUrl = 'https://script.google.com/macros/s/AKfycbwaIBsSd7VDS3sKWORg804maVjMXPTSWGFBfxslWloPPanNVKyADk_AcP7sC8P3RBFg/exec';
@@ -1186,6 +1273,20 @@
       if (syncUrl) {
         fetchFromCloud();
       }
+
+      // Sync left form date text displays on change
+      const formStartDateText = document.getElementById('form-start-date-text');
+      const formEndDateText = document.getElementById('form-end-date-text');
+
+      startDateInput.addEventListener('change', () => {
+        formStartDateText.textContent = formatDateThai(cleanDateValue(startDateInput.value));
+        formStartDateText.style.color = startDateInput.value ? 'var(--ink)' : 'var(--muted)';
+      });
+
+      endDateInput.addEventListener('change', () => {
+        formEndDateText.textContent = formatDateThai(cleanDateValue(endDateInput.value));
+        formEndDateText.style.color = endDateInput.value ? 'var(--ink)' : 'var(--muted)';
+      });
 
       // Rating interaction
       function setRating(val) {
@@ -1611,11 +1712,18 @@
         if (books.length === 0) {
           emptyState.style.display = 'block';
           tableContainer.style.display = 'none';
+          gridContainer.style.display = 'none';
           return;
         }
 
         emptyState.style.display = 'none';
-        tableContainer.style.display = 'block';
+        if (currentViewMode === 'table') {
+          tableContainer.style.display = 'block';
+          gridContainer.style.display = 'none';
+        } else {
+          gridContainer.style.display = 'block';
+          tableContainer.style.display = 'none';
+        }
 
         if (filteredBooks.length === 0) {
           tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 32px; color: var(--muted); font-size: 14.5px;">🔍 ไม่พบข้อมูลที่ตรงกับเงื่อนไขการกรองหรือคำค้นหา</td></tr>';
@@ -1757,72 +1865,105 @@
           datesDiv.className = 'date-info';
           datesDiv.style.marginTop = '8px';
           datesDiv.style.display = 'grid';
-          datesDiv.style.gridTemplateColumns = 'auto 1fr';
-          datesDiv.style.gap = '6px';
-          datesDiv.style.alignItems = 'center';
-          datesDiv.style.fontSize = '12px';
+          datesDiv.style.gridTemplateColumns = '1fr';
+          datesDiv.style.gap = '8px';
+          datesDiv.style.fontSize = '12.5px';
           datesDiv.style.color = 'var(--muted)';
-          
-          // Helper to extract YYYY-MM-DD from ISO Strings
-          function cleanDateValue(val) {
-            if (!val) return '';
-            const str = String(val).trim();
-            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-              return str.substring(0, 10);
-            }
-            return str;
-          }
 
+          // Create a wrapper for the Start Date row
+          const startRowDiv = document.createElement('div');
+          startRowDiv.style.position = 'relative';
+          startRowDiv.style.display = 'inline-flex';
+          startRowDiv.style.alignItems = 'center';
+          startRowDiv.style.gap = '6px';
+          startRowDiv.style.padding = '5px 10px';
+          startRowDiv.style.border = '1px solid var(--border)';
+          startRowDiv.style.borderRadius = '6px';
+          startRowDiv.style.background = 'var(--surface-subtle)';
+          startRowDiv.style.cursor = 'pointer';
+          startRowDiv.style.width = 'fit-content';
+          
           const startLabel = document.createElement('span');
           startLabel.textContent = '📅 เริ่ม:';
-          datesDiv.appendChild(startLabel);
+          startLabel.style.fontWeight = '600';
+          startRowDiv.appendChild(startLabel);
           
-          const startInput = document.createElement('input');
-          startInput.type = 'date';
-          startInput.value = cleanDateValue(book.startDate);
-          startInput.style.font = 'inherit';
-          startInput.style.fontSize = '12px';
-          startInput.style.padding = '2px 6px';
-          startInput.style.border = '1px solid var(--border-strong)';
-          startInput.style.borderRadius = '4px';
-          startInput.style.background = 'var(--surface)';
-          startInput.style.color = 'var(--ink)';
-          startInput.addEventListener('change', () => {
-            book.startDate = startInput.value;
+          const startTextSpan = document.createElement('span');
+          startTextSpan.textContent = formatDateThai(cleanDateValue(book.startDate));
+          startRowDiv.appendChild(startTextSpan);
+          
+          const startHiddenInput = document.createElement('input');
+          startHiddenInput.type = 'date';
+          startHiddenInput.value = cleanDateValue(book.startDate);
+          startHiddenInput.style.position = 'absolute';
+          startHiddenInput.style.top = '0';
+          startHiddenInput.style.left = '0';
+          startHiddenInput.style.width = '100%';
+          startHiddenInput.style.height = '100%';
+          startHiddenInput.style.opacity = '0';
+          startHiddenInput.style.cursor = 'pointer';
+          
+          startHiddenInput.addEventListener('change', () => {
+            book.startDate = startHiddenInput.value;
+            startTextSpan.textContent = formatDateThai(startHiddenInput.value);
             saveToStorage();
             sendRecordToCloud(book);
           });
-          datesDiv.appendChild(startInput);
+          startRowDiv.appendChild(startHiddenInput);
+          datesDiv.appendChild(startRowDiv);
+          
+          // Create a wrapper for the End Date row
+          const endRowDiv = document.createElement('div');
+          endRowDiv.style.position = 'relative';
+          endRowDiv.style.display = 'inline-flex';
+          endRowDiv.style.alignItems = 'center';
+          endRowDiv.style.gap = '6px';
+          endRowDiv.style.padding = '5px 10px';
+          endRowDiv.style.border = '1px solid var(--border)';
+          endRowDiv.style.borderRadius = '6px';
+          endRowDiv.style.background = 'var(--surface-subtle)';
+          endRowDiv.style.cursor = 'pointer';
+          endRowDiv.style.width = 'fit-content';
           
           const endLabel = document.createElement('span');
           endLabel.textContent = '📅 จบ:';
-          datesDiv.appendChild(endLabel);
+          endLabel.style.fontWeight = '600';
+          endRowDiv.appendChild(endLabel);
           
-          const endInput = document.createElement('input');
-          endInput.type = 'date';
-          endInput.value = cleanDateValue(book.endDate);
-          endInput.style.font = 'inherit';
-          endInput.style.fontSize = '12px';
-          endInput.style.padding = '2px 6px';
-          endInput.style.border = '1px solid var(--border-strong)';
-          endInput.style.borderRadius = '4px';
-          endInput.style.background = 'var(--surface)';
-          endInput.style.color = 'var(--ink)';
-          endInput.addEventListener('change', () => {
-            book.endDate = endInput.value;
+          const endTextSpan = document.createElement('span');
+          endTextSpan.textContent = formatDateThai(cleanDateValue(book.endDate));
+          endRowDiv.appendChild(endTextSpan);
+          
+          const endHiddenInput = document.createElement('input');
+          endHiddenInput.type = 'date';
+          endHiddenInput.value = cleanDateValue(book.endDate);
+          endHiddenInput.style.position = 'absolute';
+          endHiddenInput.style.top = '0';
+          endHiddenInput.style.left = '0';
+          endHiddenInput.style.width = '100%';
+          endHiddenInput.style.height = '100%';
+          endHiddenInput.style.opacity = '0';
+          endHiddenInput.style.cursor = 'pointer';
+          
+          endHiddenInput.addEventListener('change', () => {
+            book.endDate = endHiddenInput.value;
+            endTextSpan.textContent = formatDateThai(endHiddenInput.value);
             saveToStorage();
             sendRecordToCloud(book);
           });
-          datesDiv.appendChild(endInput);
+          endRowDiv.appendChild(endHiddenInput);
+          datesDiv.appendChild(endRowDiv);
           
           statusSelect.addEventListener('change', () => {
             if (book.status === 'อ่านจบแล้ว' && !book.endDate) {
               const today = new Date().toISOString().split('T')[0];
               book.endDate = today;
-              endInput.value = today;
+              endHiddenInput.value = today;
+              endTextSpan.textContent = formatDateThai(today);
             } else if (book.status === 'กำลังอ่าน') {
               book.endDate = '';
-              endInput.value = '';
+              endHiddenInput.value = '';
+              endTextSpan.textContent = formatDateThai('');
             }
             saveToStorage();
             sendRecordToCloud(book);
@@ -1970,6 +2111,409 @@
 
           tableBody.appendChild(tr);
         });
+
+        // Sync and render Grid thumbnail view
+        renderGrid();
+      }
+
+      // Render Book Card Grid thumbnail view
+      function renderGrid() {
+        const bookGrid = document.getElementById('book-grid');
+        bookGrid.innerHTML = '';
+
+        const searchQuery = (tableSearchInput.value || '').toLowerCase().trim();
+        const filterStatus = filterStatusSelect.value;
+        const sortBy = sortBySelect.value;
+
+        // 1. Filter books
+        let filteredBooks = books.filter((book) => {
+          const matchesSearch = 
+            (book.realTitle || '').toLowerCase().includes(searchQuery) ||
+            (book.searchQuery || '').toLowerCase().includes(searchQuery) ||
+            (book.authors || '').toLowerCase().includes(searchQuery) ||
+            (book.notes || '').toLowerCase().includes(searchQuery);
+
+          const matchesStatus = filterStatus === 'ทั้งหมด' || (book.status || 'อ่านจบแล้ว') === filterStatus;
+
+          return matchesSearch && matchesStatus;
+        });
+
+        // 2. Sort books
+        filteredBooks.sort((a, b) => {
+          if (sortBy === 'newest') {
+            return new Date(b.timestamp) - new Date(a.timestamp);
+          }
+          if (sortBy === 'oldest') {
+            return new Date(a.timestamp) - new Date(b.timestamp);
+          }
+          if (sortBy === 'rating-desc') {
+            return b.rating - a.rating;
+          }
+          if (sortBy === 'rating-asc') {
+            return a.rating - b.rating;
+          }
+          return 0;
+        });
+
+        if (filteredBooks.length === 0) {
+          bookGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 48px; color: var(--muted); font-size: 14.5px;">🔍 ไม่พบข้อมูลที่ตรงกับเงื่อนไขการกรองหรือคำค้นหา</div>';
+          return;
+        }
+
+        filteredBooks.forEach((book) => {
+          const card = document.createElement('div');
+          card.style.display = 'flex';
+          card.style.flexDirection = 'column';
+          card.style.position = 'relative';
+          card.style.border = '1px solid var(--border)';
+          card.style.borderRadius = 'var(--radius)';
+          card.style.overflow = 'hidden';
+          card.style.background = 'var(--surface)';
+          card.style.boxShadow = 'var(--shadow-sm)';
+          card.style.transition = 'transform 0.15s ease, box-shadow 0.15s ease';
+          
+          card.addEventListener('mouseenter', () => {
+            card.style.transform = 'translateY(-3px)';
+            card.style.boxShadow = 'var(--shadow)';
+          });
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = 'translateY(0)';
+            card.style.boxShadow = 'var(--shadow-sm)';
+          });
+
+          // 1. Card Cover frame
+          const coverDiv = document.createElement('div');
+          coverDiv.style.position = 'relative';
+          coverDiv.style.width = '100%';
+          coverDiv.style.height = '240px';
+          coverDiv.style.background = 'var(--surface-subtle)';
+          coverDiv.style.display = 'flex';
+          coverDiv.style.alignItems = 'center';
+          coverDiv.style.justifyContent = 'center';
+          coverDiv.style.overflow = 'hidden';
+          coverDiv.style.borderBottom = '1px solid var(--border)';
+          coverDiv.style.cursor = 'pointer';
+          coverDiv.title = 'คลิกเพื่ออัปโหลด/เปลี่ยนรูปหน้าปก';
+
+          if (book.thumbnail) {
+            const img = document.createElement('img');
+            img.src = book.thumbnail;
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'cover';
+            coverDiv.appendChild(img);
+          } else {
+            const emptyLabel = document.createElement('div');
+            emptyLabel.style.textAlign = 'center';
+            emptyLabel.style.color = 'var(--muted)';
+            emptyLabel.style.fontSize = '12px';
+            emptyLabel.style.padding = '12px';
+            emptyLabel.innerHTML = '📖 ไม่มีหน้าปก<br><span style="font-size: 10px; color: var(--brand); font-weight: 600;">➕ อัปโหลดรูปปก</span>';
+            coverDiv.appendChild(emptyLabel);
+          }
+
+          const cardFileInput = document.createElement('input');
+          cardFileInput.type = 'file';
+          cardFileInput.accept = 'image/*';
+          cardFileInput.style.display = 'none';
+          cardFileInput.addEventListener('change', () => {
+            const file = cardFileInput.files[0];
+            if (file) {
+              const reader = new FileReader();
+              reader.onload = (e) => {
+                book.thumbnail = e.target.result;
+                saveToStorage();
+                renderTable();
+                sendRecordToCloud(book);
+              };
+              reader.readAsDataURL(file);
+            }
+          });
+          coverDiv.appendChild(cardFileInput);
+          coverDiv.addEventListener('click', () => cardFileInput.click());
+          card.appendChild(coverDiv);
+
+          // 2. Card details
+          const cardBody = document.createElement('div');
+          cardBody.style.padding = 'var(--space-4)';
+          cardBody.style.display = 'flex';
+          cardBody.style.flexDirection = 'column';
+          cardBody.style.gap = '8px';
+          cardBody.style.flex = '1';
+
+          const titleEl = document.createElement('div');
+          titleEl.style.fontWeight = '700';
+          titleEl.style.fontSize = '14.5px';
+          titleEl.style.color = 'var(--ink)';
+          titleEl.textContent = book.realTitle || book.searchQuery;
+          cardBody.appendChild(titleEl);
+
+          const authorEl = document.createElement('div');
+          authorEl.style.fontSize = '12.5px';
+          authorEl.style.color = 'var(--ink-secondary)';
+          authorEl.textContent = 'ผู้แต่ง: ' + (book.authors || '-');
+          cardBody.appendChild(authorEl);
+
+          const queryEl = document.createElement('div');
+          queryEl.style.fontSize = '11px';
+          queryEl.style.color = 'var(--muted)';
+          queryEl.textContent = 'คำค้น: ' + book.searchQuery;
+          cardBody.appendChild(queryEl);
+
+          // Star ratings inside Card
+          const starsSpan = document.createElement('div');
+          starsSpan.className = 'stars-display';
+          starsSpan.style.cursor = 'pointer';
+          
+          function renderCardStars() {
+            starsSpan.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+              const starChar = document.createElement('span');
+              starChar.innerHTML = '★';
+              if (i > book.rating) {
+                starChar.className = 'empty-star';
+              }
+              starChar.style.fontSize = '15px';
+              starChar.style.marginRight = '2px';
+              starChar.addEventListener('click', (e) => {
+                e.stopPropagation();
+                book.rating = i;
+                saveToStorage();
+                renderCardStars();
+                renderTable();
+                sendRecordToCloud(book);
+              });
+              starsSpan.appendChild(starChar);
+            }
+          }
+          renderCardStars();
+          cardBody.appendChild(starsSpan);
+
+          // Reading Status Dropdown inside Card
+          const cardStatusSelect = document.createElement('select');
+          cardStatusSelect.style.font = 'inherit';
+          cardStatusSelect.style.fontSize = '11.5px';
+          cardStatusSelect.style.fontWeight = '600';
+          cardStatusSelect.style.padding = '3px 8px';
+          cardStatusSelect.style.borderRadius = '999px';
+          cardStatusSelect.style.border = '1px solid';
+          cardStatusSelect.style.cursor = 'pointer';
+          cardStatusSelect.style.outline = 'none';
+          cardStatusSelect.style.width = 'fit-content';
+
+          const opt1 = document.createElement('option');
+          opt1.value = 'อ่านจบแล้ว';
+          opt1.textContent = '✅ อ่านจบแล้ว';
+          cardStatusSelect.appendChild(opt1);
+
+          const opt2 = document.createElement('option');
+          opt2.value = 'กำลังอ่าน';
+          opt2.textContent = '📖 กำลังอ่าน';
+          cardStatusSelect.appendChild(opt2);
+
+          const opt3 = document.createElement('option');
+          opt3.value = 'ยกเลิกกลางคัน';
+          opt3.textContent = '⚠️ ยกเลิกกลางคัน';
+          cardStatusSelect.appendChild(opt3);
+
+          cardStatusSelect.value = book.status || 'อ่านจบแล้ว';
+
+          function applyCardStatusStyle(val) {
+            if (val === 'อ่านจบแล้ว') {
+              cardStatusSelect.style.background = '#ecfdf5';
+              cardStatusSelect.style.color = '#047857';
+              cardStatusSelect.style.borderColor = '#a7f3d0';
+            } else if (val === 'กำลังอ่าน') {
+              cardStatusSelect.style.background = '#eff6ff';
+              cardStatusSelect.style.color = '#1d4ed8';
+              cardStatusSelect.style.borderColor = '#bfdbfe';
+            } else if (val === 'ยกเลิกกลางคัน') {
+              cardStatusSelect.style.background = '#fef2f2';
+              cardStatusSelect.style.color = '#b91c1c';
+              cardStatusSelect.style.borderColor = '#fecaca';
+            }
+          }
+          applyCardStatusStyle(cardStatusSelect.value);
+
+          cardStatusSelect.addEventListener('change', () => {
+            book.status = cardStatusSelect.value;
+            if (book.status === 'อ่านจบแล้ว' && !book.endDate) {
+              const today = new Date().toISOString().split('T')[0];
+              book.endDate = today;
+            }
+            applyCardStatusStyle(cardStatusSelect.value);
+            saveToStorage();
+            renderTable();
+            sendRecordToCloud(book);
+          });
+          cardBody.appendChild(cardStatusSelect);
+
+          // Card Custom Dates picker overlay
+          const cardDatesDiv = document.createElement('div');
+          cardDatesDiv.style.display = 'grid';
+          cardDatesDiv.style.gridTemplateColumns = '1fr';
+          cardDatesDiv.style.gap = '6px';
+          cardDatesDiv.style.fontSize = '12px';
+          cardDatesDiv.style.color = 'var(--muted)';
+          cardDatesDiv.style.marginTop = '4px';
+
+          // Card Start date row
+          const cardStartRow = document.createElement('div');
+          cardStartRow.style.position = 'relative';
+          cardStartRow.style.display = 'inline-flex';
+          cardStartRow.style.alignItems = 'center';
+          cardStartRow.style.gap = '6px';
+          cardStartRow.style.padding = '4px 8px';
+          cardStartRow.style.border = '1px solid var(--border)';
+          cardStartRow.style.borderRadius = '6px';
+          cardStartRow.style.background = 'var(--surface-subtle)';
+          cardStartRow.style.cursor = 'pointer';
+          cardStartRow.style.width = 'fit-content';
+
+          const cardStartLabel = document.createElement('span');
+          cardStartLabel.textContent = '📅 เริ่ม:';
+          cardStartLabel.style.fontWeight = '600';
+          cardStartRow.appendChild(cardStartLabel);
+
+          const cardStartText = document.createElement('span');
+          cardStartText.textContent = formatDateThai(cleanDateValue(book.startDate));
+          cardStartRow.appendChild(cardStartText);
+
+          const cardStartInput = document.createElement('input');
+          cardStartInput.type = 'date';
+          cardStartInput.value = cleanDateValue(book.startDate);
+          cardStartInput.style.position = 'absolute';
+          cardStartInput.style.top = '0';
+          cardStartInput.style.left = '0';
+          cardStartInput.style.width = '100%';
+          cardStartInput.style.height = '100%';
+          cardStartInput.style.opacity = '0';
+          cardStartInput.style.cursor = 'pointer';
+
+          cardStartInput.addEventListener('change', () => {
+            book.startDate = cardStartInput.value;
+            cardStartText.textContent = formatDateThai(cardStartInput.value);
+            saveToStorage();
+            renderTable();
+            sendRecordToCloud(book);
+          });
+          cardStartRow.appendChild(cardStartInput);
+          cardDatesDiv.appendChild(cardStartRow);
+
+          // Card End date row
+          const cardEndRow = document.createElement('div');
+          cardEndRow.style.position = 'relative';
+          cardEndRow.style.display = 'inline-flex';
+          cardEndRow.style.alignItems = 'center';
+          cardEndRow.style.gap = '6px';
+          cardEndRow.style.padding = '4px 8px';
+          cardEndRow.style.border = '1px solid var(--border)';
+          cardEndRow.style.borderRadius = '6px';
+          cardEndRow.style.background = 'var(--surface-subtle)';
+          cardEndRow.style.cursor = 'pointer';
+          cardEndRow.style.width = 'fit-content';
+
+          const cardEndLabel = document.createElement('span');
+          cardEndLabel.textContent = '📅 จบ:';
+          cardEndLabel.style.fontWeight = '600';
+          cardEndRow.appendChild(cardEndLabel);
+
+          const cardEndText = document.createElement('span');
+          cardEndText.textContent = formatDateThai(cleanDateValue(book.endDate));
+          cardEndRow.appendChild(cardEndText);
+
+          const cardEndInput = document.createElement('input');
+          cardEndInput.type = 'date';
+          cardEndInput.value = cleanDateValue(book.endDate);
+          cardEndInput.style.position = 'absolute';
+          cardEndInput.style.top = '0';
+          cardEndInput.style.left = '0';
+          cardEndInput.style.width = '100%';
+          cardEndInput.style.height = '100%';
+          cardEndInput.style.opacity = '0';
+          cardEndInput.style.cursor = 'pointer';
+
+          cardEndInput.addEventListener('change', () => {
+            book.endDate = cardEndInput.value;
+            cardEndText.textContent = formatDateThai(cardEndInput.value);
+            saveToStorage();
+            renderTable();
+            sendRecordToCloud(book);
+          });
+          cardEndRow.appendChild(cardEndInput);
+          cardDatesDiv.appendChild(cardEndRow);
+
+          cardBody.appendChild(cardDatesDiv);
+
+          // Notes editable text inside card
+          const notesTextarea = document.createElement('textarea');
+          notesTextarea.value = book.notes || '';
+          notesTextarea.placeholder = 'คลิกเพื่อแก้ไขความรู้สึก...';
+          notesTextarea.style.font = 'inherit';
+          notesTextarea.style.fontSize = '12px';
+          notesTextarea.style.width = '100%';
+          notesTextarea.style.minHeight = '50px';
+          notesTextarea.style.padding = '6px';
+          notesTextarea.style.border = '1px dashed var(--border-strong)';
+          notesTextarea.style.borderRadius = '6px';
+          notesTextarea.style.background = 'transparent';
+          notesTextarea.style.color = 'var(--ink-secondary)';
+          notesTextarea.style.resize = 'vertical';
+          notesTextarea.style.marginTop = '4px';
+
+          notesTextarea.addEventListener('focus', () => {
+            notesTextarea.style.borderStyle = 'solid';
+            notesTextarea.style.borderColor = 'var(--brand)';
+            notesTextarea.style.background = 'var(--surface)';
+          });
+
+          notesTextarea.addEventListener('blur', () => {
+            notesTextarea.style.borderStyle = 'dashed';
+            notesTextarea.style.borderColor = 'var(--border-strong)';
+            notesTextarea.style.background = 'transparent';
+            book.notes = notesTextarea.value.trim();
+            saveToStorage();
+            renderTable();
+            sendRecordToCloud(book);
+          });
+          cardBody.appendChild(notesTextarea);
+
+          // Card Action row (Delete)
+          const cardActions = document.createElement('div');
+          cardActions.style.display = 'flex';
+          cardActions.style.justifyContent = 'space-between';
+          cardActions.style.alignItems = 'center';
+          cardActions.style.marginTop = '8px';
+          cardActions.style.paddingTop = '8px';
+          cardActions.style.borderTop = '1px solid var(--border)';
+
+          const timeEl = document.createElement('span');
+          timeEl.style.fontSize = '11px';
+          timeEl.style.color = 'var(--muted)';
+          timeEl.textContent = formatTimestamp(book.timestamp);
+          cardActions.appendChild(timeEl);
+
+          const delButton = document.createElement('button');
+          delButton.type = 'button';
+          delButton.className = 'btn btn-danger-icon';
+          delButton.style.fontSize = '11.5px';
+          delButton.style.padding = '4px 8px';
+          delButton.textContent = 'ลบ';
+          delButton.addEventListener('click', () => {
+            if (confirm(`คุณต้องการลบหนังสือ "${book.realTitle}" ออกจากระบบใช่หรือไม่?`)) {
+              const bookId = book.id;
+              books = books.filter((b) => b.id !== bookId);
+              saveToStorage();
+              renderTable();
+              sendRecordToCloud({id: bookId}, true);
+            }
+          });
+          cardActions.appendChild(delButton);
+          cardBody.appendChild(cardActions);
+
+          card.appendChild(cardBody);
+          bookGrid.appendChild(card);
+        });
       }
 
       // Handle Form Submit
@@ -2016,6 +2560,10 @@
         readingStatusInput.value = 'อ่านจบแล้ว';
         startDateInput.value = '';
         endDateInput.value = '';
+        formStartDateText.textContent = 'เลือกวันที่';
+        formStartDateText.style.color = 'var(--muted)';
+        formEndDateText.textContent = 'เลือกวันที่';
+        formEndDateText.style.color = 'var(--muted)';
         updateCoverPreview('');
         showStatus('');
         candidateContainer.style.display = 'none';
