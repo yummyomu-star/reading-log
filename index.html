@@ -1682,21 +1682,54 @@
         
         setHeaderSyncState('saving', '⏳ กำลังบันทึกลง Google Sheets...');
         try {
-          await fetch(syncUrl, {
+          const res = await fetch(syncUrl, {
             method: 'POST',
-            mode: 'no-cors',
             headers: {
-              'Content-Type': 'application/json'
+              'Content-Type': 'text/plain;charset=utf-8'
             },
             body: JSON.stringify(payload)
           });
-          setHeaderSyncState('saved', '✓ บันทึกลง Google Sheets แล้ว');
-          return true;
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status);
+          }
+          const result = await res.json();
+          if (result && result.status === 'success') {
+            setHeaderSyncState('saved', '✓ บันทึกลง Google Sheets แล้ว');
+            return true;
+          }
+          throw new Error((result && result.message) || 'Save failed');
         } catch (e) {
           console.error("Cloud sync save failed:", e);
-          setHeaderSyncState('error', '⚠️ ซิงค์คลาวด์ไม่สำเร็จ (เซฟในเครื่องแล้ว)');
+          setHeaderSyncState('error', '⚠️ บันทึกลงชีตไม่สำเร็จ (เซฟในเครื่องแล้ว)');
           return false;
         }
+      }
+
+      function compressCoverFile(file, onDone) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const rawUrl = e.target.result;
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 260;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            let compressed = canvas.toDataURL('image/jpeg', 0.72);
+            if (compressed.length > 45000) {
+              compressed = canvas.toDataURL('image/jpeg', 0.45);
+            }
+            onDone(compressed);
+          };
+          img.onerror = () => onDone(rawUrl);
+          img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
       }
 
       function saveToStorage() {
@@ -1828,13 +1861,10 @@
       });
 
       function processCoverFile(file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const base64Data = e.target.result;
-          coverUrlInput.value = base64Data;
-          updateCoverPreview(base64Data);
-        };
-        reader.readAsDataURL(file);
+        compressCoverFile(file, (dataUrl) => {
+          coverUrlInput.value = dataUrl;
+          updateCoverPreview(dataUrl);
+        });
       }
 
       function showStatus(htmlContent) {
@@ -2178,14 +2208,13 @@
           rowFileInput.addEventListener('change', () => {
             const file = rowFileInput.files[0];
             if (file) {
-              const reader = new FileReader();
-              reader.onload = (e) => {
-                book.thumbnail = e.target.result;
+              compressCoverFile(file, (dataUrl) => {
+                book.thumbnail = dataUrl;
+                book.timestamp = new Date().toISOString();
                 saveToStorage();
                 renderTable();
                 sendRecordToCloud(book);
-              };
-              reader.readAsDataURL(file);
+              });
             }
           });
 
@@ -2270,6 +2299,7 @@
             } else if (book.status === 'กำลังอ่าน') {
               book.endDate = '';
             }
+            book.timestamp = new Date().toISOString();
             applyStatusStyle(statusSelect.value);
             saveToStorage();
             renderTable();
@@ -2296,7 +2326,9 @@
           startBtn.addEventListener('click', () => {
             openDatePickerModal('เลือกวันที่เริ่มอ่าน', book.startDate, (newVal) => {
               book.startDate = newVal;
+              book.timestamp = new Date().toISOString();
               startTextSpan.textContent = formatDateThai(newVal);
+              tdTime.textContent = formatTimestamp(book.timestamp);
               saveToStorage();
               renderGrid();
               sendRecordToCloud(book);
@@ -2314,7 +2346,9 @@
           endBtn.addEventListener('click', () => {
             openDatePickerModal('เลือกวันที่อ่านจบ', book.endDate, (newVal) => {
               book.endDate = newVal;
+              book.timestamp = new Date().toISOString();
               endTextSpan.textContent = formatDateThai(newVal);
+              tdTime.textContent = formatTimestamp(book.timestamp);
               saveToStorage();
               renderGrid();
               sendRecordToCloud(book);
@@ -2388,6 +2422,8 @@
               starChar.addEventListener('click', (e) => {
                 e.stopPropagation();
                 book.rating = i;
+                book.timestamp = new Date().toISOString();
+                tdTime.textContent = formatTimestamp(book.timestamp);
                 saveToStorage();
                 renderRowStars();
                 renderGrid();
@@ -2434,6 +2470,8 @@
           async function commitRowNotes() {
             const nextNotes = notesTextarea.value.trim();
             book.notes = nextNotes;
+            book.timestamp = new Date().toISOString();
+            tdTime.textContent = formatTimestamp(book.timestamp);
             rowSaveBtn.classList.remove('dirty');
             rowSaveBadge.className = 'save-badge saving';
             rowSaveBadge.textContent = '⏳ กำลังบันทึก...';
@@ -2606,14 +2644,13 @@
           cardFileInput.addEventListener('change', () => {
             const file = cardFileInput.files[0];
             if (file) {
-              const reader = new FileReader();
-              reader.onload = (e) => {
-                book.thumbnail = e.target.result;
+              compressCoverFile(file, (dataUrl) => {
+                book.thumbnail = dataUrl;
+                book.timestamp = new Date().toISOString();
                 saveToStorage();
                 renderTable();
                 sendRecordToCloud(book);
-              };
-              reader.readAsDataURL(file);
+              });
             }
           });
           coverDiv.appendChild(cardFileInput);
