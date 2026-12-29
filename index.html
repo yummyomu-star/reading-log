@@ -2701,6 +2701,7 @@
               starChar.addEventListener('click', (e) => {
                 e.stopPropagation();
                 book.rating = i;
+                book.timestamp = new Date().toISOString();
                 saveToStorage();
                 renderCardStars();
                 renderTable();
@@ -2765,6 +2766,7 @@
             } else if (book.status === 'กำลังอ่าน') {
               book.endDate = '';
             }
+            book.timestamp = new Date().toISOString();
             applyCardStatusStyle(cardStatusSelect.value);
             saveToStorage();
             renderTable();
@@ -2791,6 +2793,7 @@
           cardStartBtn.addEventListener('click', () => {
             openDatePickerModal('เลือกวันที่เริ่มอ่าน', book.startDate, (newVal) => {
               book.startDate = newVal;
+              book.timestamp = new Date().toISOString();
               cardStartText.textContent = formatDateThai(newVal);
               saveToStorage();
               renderTable();
@@ -2811,6 +2814,7 @@
           cardEndBtn.addEventListener('click', () => {
             openDatePickerModal('เลือกวันที่อ่านจบ', book.endDate, (newVal) => {
               book.endDate = newVal;
+              book.timestamp = new Date().toISOString();
               cardEndText.textContent = formatDateThai(newVal);
               saveToStorage();
               renderTable();
@@ -2850,6 +2854,7 @@
 
           async function commitCardNotes() {
             book.notes = notesTextarea.value.trim();
+            book.timestamp = new Date().toISOString();
             cardSaveBtn.classList.remove('dirty');
             cardSaveBadge.className = 'save-badge saving';
             cardSaveBadge.textContent = '⏳ กำลังบันทึก...';
