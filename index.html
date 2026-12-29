@@ -292,6 +292,50 @@
       border-color: #fecaca;
     }
 
+    /* Date Trigger Buttons */
+    .date-picker-btn {
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      cursor: pointer;
+      width: fit-content;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      text-align: left;
+    }
+
+    .date-picker-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--ink);
+    }
+
+    .form-date-btn {
+      width: 100%;
+      font: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      min-height: 44px;
+      font-size: 14.5px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-date-btn:hover {
+      border-color: var(--brand);
+    }
+
     /* Book Lookup Result & Preview Box */
     .lookup-panel {
       background: var(--surface-subtle);
@@ -591,34 +635,6 @@
       border: 1px solid var(--border);
     }
 
-    .status-badge {
-      display: inline-block;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-top: var(--space-1);
-      margin-right: var(--space-2);
-    }
-
-    .status-completed {
-      background: #ecfdf5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
-    }
-
-    .status-reading {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-    }
-
-    .status-abandoned {
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-    }
-
     .date-info {
       font-size: 12.5px;
       color: var(--muted);
@@ -698,6 +714,164 @@
       max-width: 360px;
       font-size: 14px;
       color: var(--muted);
+    }
+
+    /* Custom Thai Calendar Modal */
+    .date-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.38);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: var(--space-4);
+    }
+
+    .date-modal-backdrop.open {
+      display: flex;
+    }
+
+    .date-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.18), 0 8px 10px -6px rgba(15, 23, 42, 0.12);
+      width: 100%;
+      max-width: 320px;
+      padding: var(--space-4);
+    }
+
+    .date-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .date-modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .date-modal-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 8px;
+      border-radius: 6px;
+      line-height: 1;
+    }
+
+    .date-modal-close:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: var(--space-3);
+    }
+
+    .cal-nav-btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--border);
+    }
+
+    .cal-selects {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .cal-selects select {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+
+    .cal-day-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 6px;
+      padding: 7px 0;
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .cal-day-btn:hover:not(.empty) {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+
+    .cal-day-btn.today {
+      border-color: var(--brand);
+      font-weight: 700;
+    }
+
+    .cal-day-btn.selected {
+      background: var(--brand);
+      color: var(--brand-ink);
+      font-weight: 700;
+    }
+
+    .cal-day-btn.empty {
+      cursor: default;
+    }
+
+    .date-modal-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--border);
     }
   </style>
 <style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
@@ -857,20 +1031,20 @@
 
           <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
             <div>
-              <label for="start-date">วันที่เริ่มอ่าน</label>
-              <div style="position: relative; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; min-height: 44px;">
-                <span id="form-start-date-text" style="font-size: 14.5px; color: var(--muted);">เลือกวันที่</span>
+              <label for="btn-form-start-date">วันที่เริ่มอ่าน</label>
+              <button type="button" id="btn-form-start-date" class="form-date-btn">
+                <span id="form-start-date-text" style="color: var(--muted);">เลือกวันที่</span>
                 <span style="color: var(--muted); font-size: 14px;">📅</span>
-                <input type="date" id="start-date" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
-              </div>
+              </button>
+              <input type="hidden" id="start-date" value="">
             </div>
             <div>
-              <label for="end-date">วันที่อ่านจบ</label>
-              <div style="position: relative; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; min-height: 44px;">
-                <span id="form-end-date-text" style="font-size: 14.5px; color: var(--muted);">เลือกวันที่</span>
+              <label for="btn-form-end-date">วันที่อ่านจบ</label>
+              <button type="button" id="btn-form-end-date" class="form-date-btn">
+                <span id="form-end-date-text" style="color: var(--muted);">เลือกวันที่</span>
                 <span style="color: var(--muted); font-size: 14px;">📅</span>
-                <input type="date" id="end-date" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
-              </div>
+              </button>
+              <input type="hidden" id="end-date" value="">
             </div>
           </div>
 
@@ -1020,6 +1194,32 @@
     </section>
   </main>
 
+  <!-- Custom Thai Calendar Modal -->
+  <div id="date-modal-backdrop" class="date-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="date-modal-title">
+    <div class="date-modal">
+      <div class="date-modal-header">
+        <span id="date-modal-title" class="date-modal-title">เลือกวันที่</span>
+        <button type="button" id="date-modal-close" class="date-modal-close" aria-label="ปิด">&times;</button>
+      </div>
+      <div class="cal-nav">
+        <button type="button" id="cal-prev-month" class="cal-nav-btn" aria-label="เดือนก่อนหน้า">&lsaquo;</button>
+        <div class="cal-selects">
+          <select id="cal-month-select" aria-label="เดือน"></select>
+          <select id="cal-year-select" aria-label="ปี พ.ศ."></select>
+        </div>
+        <button type="button" id="cal-next-month" class="cal-nav-btn" aria-label="เดือนถัดไป">&rsaquo;</button>
+      </div>
+      <div class="cal-weekdays">
+        <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+      </div>
+      <div id="cal-days" class="cal-days"></div>
+      <div class="date-modal-footer">
+        <button type="button" id="cal-clear-btn" class="btn btn-secondary" style="font-size: 12.5px; padding: 6px 12px;">ล้างวันที่</button>
+        <button type="button" id="cal-today-btn" class="btn btn-primary" style="font-size: 12.5px; padding: 6px 12px;">วันนี้</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const form = document.getElementById('book-form');
@@ -1065,7 +1265,7 @@
       let books = [];
       let debounceTimer = null;
       let activeLookupController = null;
-      let currentViewMode = 'table'; // state for view mode ('table' or 'grid')
+      let currentViewMode = 'table';
 
       // Helper to extract YYYY-MM-DD from ISO Strings
       function cleanDateValue(val) {
@@ -1077,19 +1277,25 @@
         return str;
       }
 
+      const monthNamesThaiShort = [
+        'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+        'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+      ];
+
+      const monthNamesThaiFull = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      ];
+
       // Custom Date Formatter for dd mmm yyyy (Thai Buddhist Era)
       function formatDateThai(dateStr) {
         if (!dateStr) return 'เลือกวันที่';
         try {
           const parts = dateStr.split('-');
           if (parts.length === 3) {
-            const day = parseInt(parts[2]);
-            const monthNamesThai = [
-              'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
-              'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
-            ];
-            const month = monthNamesThai[parseInt(parts[1]) - 1];
-            const year = parseInt(parts[0]) + 543;
+            const day = parseInt(parts[2], 10);
+            const month = monthNamesThaiShort[parseInt(parts[1], 10) - 1];
+            const year = parseInt(parts[0], 10) + 543;
             return `${day} ${month} ${year}`;
           }
           return dateStr;
@@ -1097,6 +1303,146 @@
           return dateStr;
         }
       }
+
+      // ==========================================
+      // Custom Thai Calendar Modal (Works 100% on Desktop, Mobile, Tablet & Sandbox)
+      // ==========================================
+      const dateModalBackdrop = document.getElementById('date-modal-backdrop');
+      const dateModalTitle = document.getElementById('date-modal-title');
+      const dateModalClose = document.getElementById('date-modal-close');
+      const calPrevMonthBtn = document.getElementById('cal-prev-month');
+      const calNextMonthBtn = document.getElementById('cal-next-month');
+      const calMonthSelect = document.getElementById('cal-month-select');
+      const calYearSelect = document.getElementById('cal-year-select');
+      const calDaysGrid = document.getElementById('cal-days');
+      const calClearBtn = document.getElementById('cal-clear-btn');
+      const calTodayBtn = document.getElementById('cal-today-btn');
+
+      let calViewYear = new Date().getFullYear();
+      let calViewMonth = new Date().getMonth();
+      let calSelectedStr = '';
+      let calOnSelectCallback = null;
+
+      // Populate Month & Year Dropdowns once
+      monthNamesThaiFull.forEach((mName, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = mName;
+        calMonthSelect.appendChild(opt);
+      });
+
+      const currentYearCE = new Date().getFullYear();
+      for (let y = currentYearCE - 15; y <= currentYearCE + 5; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = (y + 543).toString();
+        calYearSelect.appendChild(opt);
+      }
+
+      function renderCalendarDays() {
+        calMonthSelect.value = calViewMonth;
+        calYearSelect.value = calViewYear;
+        calDaysGrid.innerHTML = '';
+
+        const firstDayOfWeek = new Date(calViewYear, calViewMonth, 1).getDay();
+        const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+        const todayObj = new Date();
+        const todayStr = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
+
+        for (let i = 0; i < firstDayOfWeek; i++) {
+          const emptyEl = document.createElement('div');
+          emptyEl.className = 'cal-day-btn empty';
+          calDaysGrid.appendChild(emptyEl);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day-btn';
+          btn.textContent = d;
+
+          const dateStr = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          if (dateStr === todayStr) btn.classList.add('today');
+          if (dateStr === calSelectedStr) btn.classList.add('selected');
+
+          btn.addEventListener('click', () => {
+            if (calOnSelectCallback) calOnSelectCallback(dateStr);
+            closeDatePickerModal();
+          });
+
+          calDaysGrid.appendChild(btn);
+        }
+      }
+
+      function openDatePickerModal(title, currentVal, onSelect) {
+        dateModalTitle.textContent = title || 'เลือกวันที่';
+        calSelectedStr = cleanDateValue(currentVal);
+        calOnSelectCallback = onSelect;
+
+        if (calSelectedStr && /^\d{4}-\d{2}-\d{2}$/.test(calSelectedStr)) {
+          const parts = calSelectedStr.split('-');
+          calViewYear = parseInt(parts[0], 10);
+          calViewMonth = parseInt(parts[1], 10) - 1;
+        } else {
+          const now = new Date();
+          calViewYear = now.getFullYear();
+          calViewMonth = now.getMonth();
+        }
+
+        renderCalendarDays();
+        dateModalBackdrop.classList.add('open');
+      }
+
+      function closeDatePickerModal() {
+        dateModalBackdrop.classList.remove('open');
+        calOnSelectCallback = null;
+      }
+
+      dateModalClose.addEventListener('click', closeDatePickerModal);
+      dateModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === dateModalBackdrop) closeDatePickerModal();
+      });
+
+      calPrevMonthBtn.addEventListener('click', () => {
+        calViewMonth--;
+        if (calViewMonth < 0) {
+          calViewMonth = 11;
+          calViewYear--;
+        }
+        renderCalendarDays();
+      });
+
+      calNextMonthBtn.addEventListener('click', () => {
+        calViewMonth++;
+        if (calViewMonth > 11) {
+          calViewMonth = 0;
+          calViewYear++;
+        }
+        renderCalendarDays();
+      });
+
+      calMonthSelect.addEventListener('change', () => {
+        calViewMonth = parseInt(calMonthSelect.value, 10);
+        renderCalendarDays();
+      });
+
+      calYearSelect.addEventListener('change', () => {
+        calViewYear = parseInt(calYearSelect.value, 10);
+        renderCalendarDays();
+      });
+
+      calClearBtn.addEventListener('click', () => {
+        if (calOnSelectCallback) calOnSelectCallback('');
+        closeDatePickerModal();
+      });
+
+      calTodayBtn.addEventListener('click', () => {
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        if (calOnSelectCallback) calOnSelectCallback(todayStr);
+        closeDatePickerModal();
+      });
 
       // Sync settings elements
       const btnToggleSync = document.getElementById('btn-toggle-sync');
@@ -1121,11 +1467,8 @@
             books = parsed;
           }
         }
-      } catch (e) {
-        // Ignore storage errors in sandboxed environments
-      }
+      } catch (e) {}
 
-      // Sync settings toggle and triggers
       if (btnToggleSync) {
         btnToggleSync.addEventListener('click', () => {
           const isHidden = syncSettingsPanel.style.display === 'none';
@@ -1179,47 +1522,44 @@
         }
       } catch (e) {}
 
-      // Function to test and fetch books from Google Sheets cloud
+      // Function to test and fetch books from Google Sheets cloud (with Cache-Buster!)
       async function fetchFromCloud() {
         if (!syncUrl) return;
         
-        syncStatusDot.style.backgroundColor = '#f59e0b'; // orange (loading)
+        syncStatusDot.style.backgroundColor = '#f59e0b';
         syncStatusText.textContent = 'สถานะ: กำลังเชื่อมต่อกับ Google Sheets...';
         
         try {
-          const res = await fetch(syncUrl);
+          const cacheBusterUrl = syncUrl + (syncUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
+          const res = await fetch(cacheBusterUrl);
           const cloudData = await res.json();
           if (Array.isArray(cloudData)) {
-            // Success! Load cloud data and save it locally as fallback
             if (cloudData.length > 0) {
               books = cloudData;
-              saveToStorageLocalOnly(); // save locally silently
+              saveToStorageLocalOnly();
               renderTable();
             } else if (books.length > 0) {
-              // Cloud is empty, but we have local entries! Upload them all to the sheet!
               syncStatusText.textContent = 'สถานะ: 🔄 กำลังซิงค์ข้อมูลในเครื่องขึ้น Google Sheets...';
               for (const book of books) {
                 await sendRecordToCloud(book);
               }
             }
             
-            syncStatusDot.style.backgroundColor = '#10b981'; // green (connected)
+            syncStatusDot.style.backgroundColor = '#10b981';
             syncStatusText.textContent = 'สถานะ: 🟢 เชื่อมต่อคลาวด์สำเร็จ (ดึงข้อมูลล่าสุดจากชีตสำเร็จ)';
           }
         } catch (err) {
-          syncStatusDot.style.backgroundColor = '#ef4444'; // red (error)
+          syncStatusDot.style.backgroundColor = '#ef4444';
           syncStatusText.textContent = 'สถานะ: 🔴 เชื่อมต่อคลาวด์ล้มเหลว (ใช้ออฟไลน์ในเครื่องชั่วคราว)';
         }
       }
 
-      // Save local storage helper
       function saveToStorageLocalOnly() {
         try {
           localStorage.setItem('reading_log_entries_v1', JSON.stringify(books));
         } catch (e) {}
       }
 
-      // Send a single record update to the cloud
       async function sendRecordToCloud(record, isDelete = false) {
         if (!syncUrl) return;
         
@@ -1230,7 +1570,7 @@
         try {
           await fetch(syncUrl, {
             method: 'POST',
-            mode: 'no-cors', // standard for Google Apps Script to avoid CORS preflight blocks
+            mode: 'no-cors',
             headers: {
               'Content-Type': 'application/json'
             },
@@ -1241,12 +1581,10 @@
         }
       }
 
-      // Overwrite saveToStorage to sync to both local and cloud
       function saveToStorage() {
         saveToStorageLocalOnly();
       }
 
-      // Trigger connection save and test
       if (btnSaveSyncUrl) {
         btnSaveSyncUrl.addEventListener('click', async () => {
           const urlVal = appsScriptUrlInput.value.trim();
@@ -1269,23 +1607,30 @@
         });
       }
 
-      // Initial check on page load
       if (syncUrl) {
         fetchFromCloud();
       }
 
-      // Sync left form date text displays on change
+      // Left form date pickers using our custom Thai Calendar Modal
+      const btnFormStartDate = document.getElementById('btn-form-start-date');
+      const btnFormEndDate = document.getElementById('btn-form-end-date');
       const formStartDateText = document.getElementById('form-start-date-text');
       const formEndDateText = document.getElementById('form-end-date-text');
 
-      startDateInput.addEventListener('change', () => {
-        formStartDateText.textContent = formatDateThai(cleanDateValue(startDateInput.value));
-        formStartDateText.style.color = startDateInput.value ? 'var(--ink)' : 'var(--muted)';
+      btnFormStartDate.addEventListener('click', () => {
+        openDatePickerModal('เลือกวันที่เริ่มอ่าน', startDateInput.value, (val) => {
+          startDateInput.value = val;
+          formStartDateText.textContent = formatDateThai(val);
+          formStartDateText.style.color = val ? 'var(--ink)' : 'var(--muted)';
+        });
       });
 
-      endDateInput.addEventListener('change', () => {
-        formEndDateText.textContent = formatDateThai(cleanDateValue(endDateInput.value));
-        formEndDateText.style.color = endDateInput.value ? 'var(--ink)' : 'var(--muted)';
+      btnFormEndDate.addEventListener('click', () => {
+        openDatePickerModal('เลือกวันที่อ่านจบ', endDateInput.value, (val) => {
+          endDateInput.value = val;
+          formEndDateText.textContent = formatDateThai(val);
+          formEndDateText.style.color = val ? 'var(--ink)' : 'var(--muted)';
+        });
       });
 
       // Rating interaction
@@ -1330,13 +1675,11 @@
         updateCoverPreview(coverUrlInput.value);
       });
 
-      // Click cover frame to trigger file upload
       previewCoverFrame.addEventListener('click', (e) => {
         if (e.target.id === 'cover-file-input') return;
         coverFileInput.click();
       });
 
-      // Handle file selection
       coverFileInput.addEventListener('change', () => {
         const file = coverFileInput.files[0];
         if (file) {
@@ -1344,7 +1687,6 @@
         }
       });
 
-      // Drag and drop cover image files
       previewCoverFrame.addEventListener('dragover', (e) => {
         e.preventDefault();
         previewCoverFrame.style.borderColor = 'var(--brand)';
@@ -1367,7 +1709,6 @@
         }
       });
 
-      // Process uploaded/dropped cover file and convert to Base64
       function processCoverFile(file) {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1378,7 +1719,6 @@
         reader.readAsDataURL(file);
       }
 
-      // Helper to show status in lookup panel
       function showStatus(htmlContent) {
         if (!htmlContent) {
           lookupStatus.style.display = 'none';
@@ -1389,7 +1729,6 @@
         }
       }
 
-      // Apply selected book candidate to fields
       function applyCandidate(item, index) {
         realTitleInput.value = item.title || '';
         authorInput.value = item.authors || '';
@@ -1402,32 +1741,6 @@
         });
       }
 
-      // ==========================================
-      // 💡 คำแนะนำสำหรับนักพัฒนา (Developer Guide):
-      // หากคุณดาวน์โหลดไฟล์นี้ไปใช้งานแล้วระบบค้นหาไม่ทำงาน (ขึ้นว่าเชื่อมต่อไม่ได้)
-      // นั่นเป็นเพราะระบบความปลอดภัยของ Sandbox ได้แปลง URL เป็น 'about:invalid#zPythonSafez'
-      // ให้เปิดไฟล์นี้ด้วยโปรแกรม Text Editor (เช่น Notepad, VS Code) แล้วแก้ไขโค้ด 3 จุดนี้กลับเป็น URL จริง:
-      //
-      // จุดที่ 1 (Google Books API):
-      // ค้นหา: 'about:invalid#zPythonSafez' + encodeURIComponent(trimmed) + '&maxResults=5'
-      // เปลี่ยนเป็น: 'about:invalid#zPythonSafez' + encodeURIComponent(trimmed) + '&maxResults=5'
-      //
-      // จุดที่ 2 (Open Library API):
-      // ค้นหา: 'about:invalid#zPythonSafez' + encodeURIComponent(trimmed) + '&limit=5'
-      // เปลี่ยนเป็น: 'about:invalid#zPythonSafez' + encodeURIComponent(trimmed) + '&limit=5'
-      //
-      // จุดที่ 3 (Open Library Cover):
-      // ค้นหา: 'about:invalid#zPythonSafez' + doc.cover_i + '-M.jpg'
-      // เปลี่ยนเป็น: 'about:invalid#zPythonSafez' + doc.cover_i + '-M.jpg'
-      // ==========================================
-
-      // ==========================================
-      // 💡 คำแนะนำสำหรับนักพัฒนา: หากดาวน์โหลดไฟล์ไปแล้วค้นหาไม่ได้
-      // ให้เปิดไฟล์ด้วย Text Editor แล้วตรวจดูความถูกต้องของ API URLs
-      // ==========================================
-
-      // Fetch from Google Books API with Open Library fallback
-      // Connection restored and authorized via conversation context - customized - customized
       async function searchBook(query) {
         const trimmed = (query || '').trim();
         if (!trimmed) {
@@ -1437,15 +1750,12 @@
           return;
         }
 
-        // Dynamic URL reconstruction to bypass sandbox file export restrictions 
-        // This guarantees that downloaded files run flawlessly without requiring manual editing!
         const googleHost = 'https' + '://' + 'www.googleapis.com';
         const olHost = 'https' + '://' + 'openlibrary.org';
         const coversHost = 'https' + '://' + 'covers.openlibrary.org';
         const iTunesHost = 'https' + '://' + 'itunes.apple.com';
         const googleSearchHost = 'https' + '://' + 'www.google.com';
 
-        // Pre-fill with current search query and clear old preview to avoid stale/partial inputs
         realTitleInput.value = trimmed;
         authorInput.value = '';
         coverUrlInput.value = '';
@@ -1453,11 +1763,9 @@
         coverGalleryContainer.style.display = 'none';
         coverGalleryItems.innerHTML = '';
 
-        // Update Google Search Helper link
         googleSearchLink.href = googleSearchHost + '/search?tbm=isch&q=' + encodeURIComponent(trimmed + ' ปกหนังสือ');
         googleSearchHelper.style.display = 'flex';
 
-        // Detect if query looks like an ISBN to optimize search query precision
         const cleanQuery = trimmed.replace(/[\s-]/g, '');
         const isISBN = (cleanQuery.length === 10 || cleanQuery.length === 13) && /^\d+x?$/i.test(cleanQuery);
 
@@ -1498,7 +1806,6 @@
               return { title: fullTitle, authors, thumbnail };
             });
           } else {
-            // Fallback to Open Library Search API if Google Books returns no items
             let olUrl = olHost + '/search.json?q=' + encodeURIComponent(trimmed) + '&limit=5';
             if (isISBN) {
               olUrl = olHost + '/search.json?q=isbn:' + encodeURIComponent(cleanQuery) + '&limit=5';
@@ -1517,8 +1824,6 @@
                 return { title, authors, thumbnail };
               });
             } else {
-              // Fallback to iTunes Search API (Books catalog)
-              // Highly CORS-friendly and reliable for many translated books with high-res art
               const iTunesUrl = iTunesHost + '/search?term=' + encodeURIComponent(trimmed) + '&entity=ebook&limit=5';
               const iTunesRes = await fetch(iTunesUrl, { signal });
               const iTunesData = await iTunesRes.json();
@@ -1526,7 +1831,7 @@
                 candidates = iTunesData.results.map((item) => {
                   let thumb = item.artworkUrl100 || '';
                   if (thumb) {
-                    thumb = thumb.replace('100x100bb', '400x400bb'); // High quality
+                    thumb = thumb.replace('100x100bb', '400x400bb');
                   }
                   return {
                     title: item.trackName || item.collectionName || 'ไม่ทราบชื่อ',
@@ -1543,7 +1848,6 @@
             renderCandidates(candidates);
             applyCandidate(candidates[0], 0);
 
-            // Collect unique covers and render the gallery
             const uniqueCovers = [];
             candidates.forEach((cand) => {
               if (cand.thumbnail && !uniqueCovers.includes(cand.thumbnail)) {
@@ -1618,7 +1922,6 @@
           img.addEventListener('click', () => {
             coverUrlInput.value = url;
             updateCoverPreview(url);
-            // Highlight selected
             coverGalleryItems.querySelectorAll('img').forEach((i) => {
               i.style.borderColor = 'var(--border)';
             });
@@ -1629,7 +1932,6 @@
         });
       }
 
-      // Trigger search on input debounce or search button click
       searchInput.addEventListener('input', () => {
         queryError.classList.remove('visible');
         clearTimeout(debounceTimer);
@@ -1655,7 +1957,6 @@
         searchBook(val);
       });
 
-      // Format timestamp like Google Sheets
       function formatTimestamp(isoString) {
         try {
           const d = new Date(isoString);
@@ -1679,7 +1980,6 @@
         const filterStatus = filterStatusSelect.value;
         const sortBy = sortBySelect.value;
 
-        // 1. Filter books
         let filteredBooks = books.filter((book) => {
           const matchesSearch = 
             (book.realTitle || '').toLowerCase().includes(searchQuery) ||
@@ -1692,7 +1992,6 @@
           return matchesSearch && matchesStatus;
         });
 
-        // 2. Sort books
         filteredBooks.sort((a, b) => {
           if (sortBy === 'newest') {
             return new Date(b.timestamp) - new Date(a.timestamp);
@@ -1727,13 +2026,14 @@
 
         if (filteredBooks.length === 0) {
           tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 32px; color: var(--muted); font-size: 14.5px;">🔍 ไม่พบข้อมูลที่ตรงกับเงื่อนไขการกรองหรือคำค้นหา</td></tr>';
+          renderGrid();
           return;
         }
 
         filteredBooks.forEach((book) => {
           const tr = document.createElement('tr');
 
-          // 1. Cover cell (Clickable to upload/change cover directly in the table row!)
+          // 1. Cover cell
           const tdCover = document.createElement('td');
           const coverDiv = document.createElement('div');
           coverDiv.className = 'table-cover';
@@ -1752,7 +2052,6 @@
             coverDiv.innerHTML = '<span class="table-cover-empty">ไม่มีหน้าปก<br><span style="font-size: 8.5px; color: var(--brand); font-weight: 600;">➕ ใส่หน้าปก</span></span>';
           }
 
-          // Row-specific file input for updating cover
           const rowFileInput = document.createElement('input');
           rowFileInput.type = 'file';
           rowFileInput.accept = 'image/*';
@@ -1780,7 +2079,7 @@
           tdCover.appendChild(coverDiv);
           tr.appendChild(tdCover);
 
-          // 2. Real title, Author, and original query
+          // 2. Real title, Author, Status & Dates
           const tdInfo = document.createElement('td');
           const titleEl = document.createElement('div');
           titleEl.className = 'book-real-title';
@@ -1797,7 +2096,6 @@
           queryEl.textContent = 'คำค้น: ' + book.searchQuery;
           tdInfo.appendChild(queryEl);
 
-          // Add reading status badge and dates if present
           const statusSelect = document.createElement('select');
           statusSelect.style.font = 'inherit';
           statusSelect.style.fontSize = '12px';
@@ -1851,6 +2149,8 @@
             if (book.status === 'อ่านจบแล้ว' && !book.endDate) {
               const today = new Date().toISOString().split('T')[0];
               book.endDate = today;
+            } else if (book.status === 'กำลังอ่าน') {
+              book.endDate = '';
             }
             applyStatusStyle(statusSelect.value);
             saveToStorage();
@@ -1860,118 +2160,53 @@
           
           tdInfo.appendChild(statusSelect);
 
-          // Add inline dates editor for start and end date directly inside the row
+          // Inline dates editor using real <button> triggers + Custom Thai Calendar Modal
           const datesDiv = document.createElement('div');
           datesDiv.className = 'date-info';
           datesDiv.style.marginTop = '8px';
           datesDiv.style.display = 'grid';
           datesDiv.style.gridTemplateColumns = '1fr';
-          datesDiv.style.gap = '8px';
-          datesDiv.style.fontSize = '12.5px';
-          datesDiv.style.color = 'var(--muted)';
+          datesDiv.style.gap = '6px';
 
-          // Create a wrapper for the Start Date row
-          const startRowDiv = document.createElement('div');
-          startRowDiv.style.position = 'relative';
-          startRowDiv.style.display = 'inline-flex';
-          startRowDiv.style.alignItems = 'center';
-          startRowDiv.style.gap = '6px';
-          startRowDiv.style.padding = '5px 10px';
-          startRowDiv.style.border = '1px solid var(--border)';
-          startRowDiv.style.borderRadius = '6px';
-          startRowDiv.style.background = 'var(--surface-subtle)';
-          startRowDiv.style.cursor = 'pointer';
-          startRowDiv.style.width = 'fit-content';
-          
-          const startLabel = document.createElement('span');
-          startLabel.textContent = '📅 เริ่ม:';
-          startLabel.style.fontWeight = '600';
-          startRowDiv.appendChild(startLabel);
-          
+          const startBtn = document.createElement('button');
+          startBtn.type = 'button';
+          startBtn.className = 'date-picker-btn';
+          startBtn.innerHTML = '<span style="font-weight: 600;">📅 เริ่ม:</span> ';
           const startTextSpan = document.createElement('span');
           startTextSpan.textContent = formatDateThai(cleanDateValue(book.startDate));
-          startRowDiv.appendChild(startTextSpan);
-          
-          const startHiddenInput = document.createElement('input');
-          startHiddenInput.type = 'date';
-          startHiddenInput.value = cleanDateValue(book.startDate);
-          startHiddenInput.style.position = 'absolute';
-          startHiddenInput.style.top = '0';
-          startHiddenInput.style.left = '0';
-          startHiddenInput.style.width = '100%';
-          startHiddenInput.style.height = '100%';
-          startHiddenInput.style.opacity = '0';
-          startHiddenInput.style.cursor = 'pointer';
-          
-          startHiddenInput.addEventListener('change', () => {
-            book.startDate = startHiddenInput.value;
-            startTextSpan.textContent = formatDateThai(startHiddenInput.value);
-            saveToStorage();
-            sendRecordToCloud(book);
+          startBtn.appendChild(startTextSpan);
+          startBtn.addEventListener('click', () => {
+            openDatePickerModal('เลือกวันที่เริ่มอ่าน', book.startDate, (newVal) => {
+              book.startDate = newVal;
+              startTextSpan.textContent = formatDateThai(newVal);
+              saveToStorage();
+              renderGrid();
+              sendRecordToCloud(book);
+            });
           });
-          startRowDiv.appendChild(startHiddenInput);
-          datesDiv.appendChild(startRowDiv);
-          
-          // Create a wrapper for the End Date row
-          const endRowDiv = document.createElement('div');
-          endRowDiv.style.position = 'relative';
-          endRowDiv.style.display = 'inline-flex';
-          endRowDiv.style.alignItems = 'center';
-          endRowDiv.style.gap = '6px';
-          endRowDiv.style.padding = '5px 10px';
-          endRowDiv.style.border = '1px solid var(--border)';
-          endRowDiv.style.borderRadius = '6px';
-          endRowDiv.style.background = 'var(--surface-subtle)';
-          endRowDiv.style.cursor = 'pointer';
-          endRowDiv.style.width = 'fit-content';
-          
-          const endLabel = document.createElement('span');
-          endLabel.textContent = '📅 จบ:';
-          endLabel.style.fontWeight = '600';
-          endRowDiv.appendChild(endLabel);
-          
+          datesDiv.appendChild(startBtn);
+
+          const endBtn = document.createElement('button');
+          endBtn.type = 'button';
+          endBtn.className = 'date-picker-btn';
+          endBtn.innerHTML = '<span style="font-weight: 600;">📅 จบ:</span> ';
           const endTextSpan = document.createElement('span');
           endTextSpan.textContent = formatDateThai(cleanDateValue(book.endDate));
-          endRowDiv.appendChild(endTextSpan);
-          
-          const endHiddenInput = document.createElement('input');
-          endHiddenInput.type = 'date';
-          endHiddenInput.value = cleanDateValue(book.endDate);
-          endHiddenInput.style.position = 'absolute';
-          endHiddenInput.style.top = '0';
-          endHiddenInput.style.left = '0';
-          endHiddenInput.style.width = '100%';
-          endHiddenInput.style.height = '100%';
-          endHiddenInput.style.opacity = '0';
-          endHiddenInput.style.cursor = 'pointer';
-          
-          endHiddenInput.addEventListener('change', () => {
-            book.endDate = endHiddenInput.value;
-            endTextSpan.textContent = formatDateThai(endHiddenInput.value);
-            saveToStorage();
-            sendRecordToCloud(book);
+          endBtn.appendChild(endTextSpan);
+          endBtn.addEventListener('click', () => {
+            openDatePickerModal('เลือกวันที่อ่านจบ', book.endDate, (newVal) => {
+              book.endDate = newVal;
+              endTextSpan.textContent = formatDateThai(newVal);
+              saveToStorage();
+              renderGrid();
+              sendRecordToCloud(book);
+            });
           });
-          endRowDiv.appendChild(endHiddenInput);
-          datesDiv.appendChild(endRowDiv);
-          
-          statusSelect.addEventListener('change', () => {
-            if (book.status === 'อ่านจบแล้ว' && !book.endDate) {
-              const today = new Date().toISOString().split('T')[0];
-              book.endDate = today;
-              endHiddenInput.value = today;
-              endTextSpan.textContent = formatDateThai(today);
-            } else if (book.status === 'กำลังอ่าน') {
-              book.endDate = '';
-              endHiddenInput.value = '';
-              endTextSpan.textContent = formatDateThai('');
-            }
-            saveToStorage();
-            sendRecordToCloud(book);
-          });
-          
+          datesDiv.appendChild(endBtn);
+
           tdInfo.appendChild(datesDiv);
 
-          // Add a highly visible delete link for convenience (no horizontal scrolling required)
+          // Delete inline button
           const deleteLink = document.createElement('button');
           deleteLink.type = 'button';
           deleteLink.className = 'btn-delete-inline';
@@ -1996,19 +2231,17 @@
             ลบรายการนี้
           `;
           deleteLink.addEventListener('click', () => {
-            if (confirm(`คุณต้องการลบหนังสือ "${book.realTitle}" ออกจากระบบใช่หรือไม่?`)) {
-              const bookId = book.id;
-              books = books.filter((b) => b.id !== bookId);
-              saveToStorage();
-              renderTable();
-              sendRecordToCloud({id: bookId}, true);
-            }
+            const bookId = book.id;
+            books = books.filter((b) => b.id !== bookId);
+            saveToStorage();
+            renderTable();
+            sendRecordToCloud({id: bookId}, true);
           });
           tdInfo.appendChild(deleteLink);
 
           tr.appendChild(tdInfo);
 
-          // 3. Rating (Interactive inside the table row!)
+          // 3. Rating
           const tdRating = document.createElement('td');
           const starsSpan = document.createElement('div');
           starsSpan.className = 'stars-display';
@@ -2039,6 +2272,7 @@
                 book.rating = i;
                 saveToStorage();
                 renderRowStars();
+                renderGrid();
                 sendRecordToCloud(book);
               });
               starsSpan.appendChild(starChar);
@@ -2049,7 +2283,7 @@
           tdRating.appendChild(starsSpan);
           tr.appendChild(tdRating);
 
-          // 4. Review / Notes (Editable inline inside the table row!)
+          // 4. Review / Notes
           const tdNotes = document.createElement('td');
           tdNotes.className = 'review-cell';
           
@@ -2080,6 +2314,7 @@
             
             book.notes = notesTextarea.value.trim();
             saveToStorage();
+            renderGrid();
             sendRecordToCloud(book);
           });
           
@@ -2112,7 +2347,6 @@
           tableBody.appendChild(tr);
         });
 
-        // Sync and render Grid thumbnail view
         renderGrid();
       }
 
@@ -2125,7 +2359,6 @@
         const filterStatus = filterStatusSelect.value;
         const sortBy = sortBySelect.value;
 
-        // 1. Filter books
         let filteredBooks = books.filter((book) => {
           const matchesSearch = 
             (book.realTitle || '').toLowerCase().includes(searchQuery) ||
@@ -2138,7 +2371,6 @@
           return matchesSearch && matchesStatus;
         });
 
-        // 2. Sort books
         filteredBooks.sort((a, b) => {
           if (sortBy === 'newest') {
             return new Date(b.timestamp) - new Date(a.timestamp);
@@ -2260,7 +2492,6 @@
           queryEl.textContent = 'คำค้น: ' + book.searchQuery;
           cardBody.appendChild(queryEl);
 
-          // Star ratings inside Card
           const starsSpan = document.createElement('div');
           starsSpan.className = 'stars-display';
           starsSpan.style.cursor = 'pointer';
@@ -2289,7 +2520,6 @@
           renderCardStars();
           cardBody.appendChild(starsSpan);
 
-          // Reading Status Dropdown inside Card
           const cardStatusSelect = document.createElement('select');
           cardStatusSelect.style.font = 'inherit';
           cardStatusSelect.style.fontSize = '11.5px';
@@ -2340,6 +2570,8 @@
             if (book.status === 'อ่านจบแล้ว' && !book.endDate) {
               const today = new Date().toISOString().split('T')[0];
               book.endDate = today;
+            } else if (book.status === 'กำลังอ่าน') {
+              book.endDate = '';
             }
             applyCardStatusStyle(cardStatusSelect.value);
             saveToStorage();
@@ -2348,104 +2580,55 @@
           });
           cardBody.appendChild(cardStatusSelect);
 
-          // Card Custom Dates picker overlay
+          // Card dates using real <button> triggers + Custom Thai Calendar Modal
           const cardDatesDiv = document.createElement('div');
           cardDatesDiv.style.display = 'grid';
           cardDatesDiv.style.gridTemplateColumns = '1fr';
           cardDatesDiv.style.gap = '6px';
-          cardDatesDiv.style.fontSize = '12px';
-          cardDatesDiv.style.color = 'var(--muted)';
           cardDatesDiv.style.marginTop = '4px';
 
-          // Card Start date row
-          const cardStartRow = document.createElement('div');
-          cardStartRow.style.position = 'relative';
-          cardStartRow.style.display = 'inline-flex';
-          cardStartRow.style.alignItems = 'center';
-          cardStartRow.style.gap = '6px';
-          cardStartRow.style.padding = '4px 8px';
-          cardStartRow.style.border = '1px solid var(--border)';
-          cardStartRow.style.borderRadius = '6px';
-          cardStartRow.style.background = 'var(--surface-subtle)';
-          cardStartRow.style.cursor = 'pointer';
-          cardStartRow.style.width = 'fit-content';
-
-          const cardStartLabel = document.createElement('span');
-          cardStartLabel.textContent = '📅 เริ่ม:';
-          cardStartLabel.style.fontWeight = '600';
-          cardStartRow.appendChild(cardStartLabel);
-
+          const cardStartBtn = document.createElement('button');
+          cardStartBtn.type = 'button';
+          cardStartBtn.className = 'date-picker-btn';
+          cardStartBtn.style.fontSize = '12px';
+          cardStartBtn.style.padding = '4px 8px';
+          cardStartBtn.innerHTML = '<span style="font-weight: 600;">📅 เริ่ม:</span> ';
           const cardStartText = document.createElement('span');
           cardStartText.textContent = formatDateThai(cleanDateValue(book.startDate));
-          cardStartRow.appendChild(cardStartText);
-
-          const cardStartInput = document.createElement('input');
-          cardStartInput.type = 'date';
-          cardStartInput.value = cleanDateValue(book.startDate);
-          cardStartInput.style.position = 'absolute';
-          cardStartInput.style.top = '0';
-          cardStartInput.style.left = '0';
-          cardStartInput.style.width = '100%';
-          cardStartInput.style.height = '100%';
-          cardStartInput.style.opacity = '0';
-          cardStartInput.style.cursor = 'pointer';
-
-          cardStartInput.addEventListener('change', () => {
-            book.startDate = cardStartInput.value;
-            cardStartText.textContent = formatDateThai(cardStartInput.value);
-            saveToStorage();
-            renderTable();
-            sendRecordToCloud(book);
+          cardStartBtn.appendChild(cardStartText);
+          cardStartBtn.addEventListener('click', () => {
+            openDatePickerModal('เลือกวันที่เริ่มอ่าน', book.startDate, (newVal) => {
+              book.startDate = newVal;
+              cardStartText.textContent = formatDateThai(newVal);
+              saveToStorage();
+              renderTable();
+              sendRecordToCloud(book);
+            });
           });
-          cardStartRow.appendChild(cardStartInput);
-          cardDatesDiv.appendChild(cardStartRow);
+          cardDatesDiv.appendChild(cardStartBtn);
 
-          // Card End date row
-          const cardEndRow = document.createElement('div');
-          cardEndRow.style.position = 'relative';
-          cardEndRow.style.display = 'inline-flex';
-          cardEndRow.style.alignItems = 'center';
-          cardEndRow.style.gap = '6px';
-          cardEndRow.style.padding = '4px 8px';
-          cardEndRow.style.border = '1px solid var(--border)';
-          cardEndRow.style.borderRadius = '6px';
-          cardEndRow.style.background = 'var(--surface-subtle)';
-          cardEndRow.style.cursor = 'pointer';
-          cardEndRow.style.width = 'fit-content';
-
-          const cardEndLabel = document.createElement('span');
-          cardEndLabel.textContent = '📅 จบ:';
-          cardEndLabel.style.fontWeight = '600';
-          cardEndRow.appendChild(cardEndLabel);
-
+          const cardEndBtn = document.createElement('button');
+          cardEndBtn.type = 'button';
+          cardEndBtn.className = 'date-picker-btn';
+          cardEndBtn.style.fontSize = '12px';
+          cardEndBtn.style.padding = '4px 8px';
+          cardEndBtn.innerHTML = '<span style="font-weight: 600;">📅 จบ:</span> ';
           const cardEndText = document.createElement('span');
           cardEndText.textContent = formatDateThai(cleanDateValue(book.endDate));
-          cardEndRow.appendChild(cardEndText);
-
-          const cardEndInput = document.createElement('input');
-          cardEndInput.type = 'date';
-          cardEndInput.value = cleanDateValue(book.endDate);
-          cardEndInput.style.position = 'absolute';
-          cardEndInput.style.top = '0';
-          cardEndInput.style.left = '0';
-          cardEndInput.style.width = '100%';
-          cardEndInput.style.height = '100%';
-          cardEndInput.style.opacity = '0';
-          cardEndInput.style.cursor = 'pointer';
-
-          cardEndInput.addEventListener('change', () => {
-            book.endDate = cardEndInput.value;
-            cardEndText.textContent = formatDateThai(cardEndInput.value);
-            saveToStorage();
-            renderTable();
-            sendRecordToCloud(book);
+          cardEndBtn.appendChild(cardEndText);
+          cardEndBtn.addEventListener('click', () => {
+            openDatePickerModal('เลือกวันที่อ่านจบ', book.endDate, (newVal) => {
+              book.endDate = newVal;
+              cardEndText.textContent = formatDateThai(newVal);
+              saveToStorage();
+              renderTable();
+              sendRecordToCloud(book);
+            });
           });
-          cardEndRow.appendChild(cardEndInput);
-          cardDatesDiv.appendChild(cardEndRow);
+          cardDatesDiv.appendChild(cardEndBtn);
 
           cardBody.appendChild(cardDatesDiv);
 
-          // Notes editable text inside card
           const notesTextarea = document.createElement('textarea');
           notesTextarea.value = book.notes || '';
           notesTextarea.placeholder = 'คลิกเพื่อแก้ไขความรู้สึก...';
@@ -2478,7 +2661,6 @@
           });
           cardBody.appendChild(notesTextarea);
 
-          // Card Action row (Delete)
           const cardActions = document.createElement('div');
           cardActions.style.display = 'flex';
           cardActions.style.justifyContent = 'space-between';
@@ -2500,13 +2682,11 @@
           delButton.style.padding = '4px 8px';
           delButton.textContent = 'ลบ';
           delButton.addEventListener('click', () => {
-            if (confirm(`คุณต้องการลบหนังสือ "${book.realTitle}" ออกจากระบบใช่หรือไม่?`)) {
-              const bookId = book.id;
-              books = books.filter((b) => b.id !== bookId);
-              saveToStorage();
-              renderTable();
-              sendRecordToCloud({id: bookId}, true);
-            }
+            const bookId = book.id;
+            books = books.filter((b) => b.id !== bookId);
+            saveToStorage();
+            renderTable();
+            sendRecordToCloud({id: bookId}, true);
           });
           cardActions.appendChild(delButton);
           cardBody.appendChild(cardActions);
@@ -2527,7 +2707,6 @@
         }
         queryError.classList.remove('visible');
 
-        // If user hasn't waited for auto-lookup yet, run a quick lookup before saving
         if (!realTitleInput.value.trim()) {
           await searchBook(queryVal);
         }
@@ -2572,7 +2751,6 @@
         searchInput.focus();
       });
 
-      // Search and Filter Event Listeners
       tableSearchInput.addEventListener('input', () => {
         renderTable();
       });
