@@ -1670,15 +1670,46 @@
         } catch (e) {}
       }
 
+      function shrinkDataUrlIfNeeded(dataUrl) {
+        return new Promise((resolve) => {
+          if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/') || dataUrl.length <= 45000) {
+            resolve(dataUrl);
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 220;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            let out = canvas.toDataURL('image/jpeg', 0.6);
+            if (out.length > 45000) out = canvas.toDataURL('image/jpeg', 0.35);
+            resolve(out.length <= 48000 ? out : '');
+          };
+          img.onerror = () => resolve('');
+          img.src = dataUrl;
+        });
+      }
+
       async function sendRecordToCloud(record, isDelete = false) {
         if (!syncUrl) {
           setHeaderSyncState('saved', '✓ บันทึกในเครื่องแล้ว');
           return true;
         }
         
-        const payload = isDelete 
-          ? { action: 'delete', id: record.id }
-          : record;
+        let payload;
+        if (isDelete) {
+          payload = { action: 'delete', id: record.id };
+        } else {
+          const safeThumb = await shrinkDataUrlIfNeeded(record.thumbnail);
+          if (safeThumb !== record.thumbnail) {
+            record.thumbnail = safeThumb;
+            saveToStorageLocalOnly();
+          }
+          payload = record;
+        }
         
         setHeaderSyncState('saving', '⏳ กำลังบันทึกลง Google Sheets...');
         try {
