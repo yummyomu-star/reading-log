@@ -873,6 +873,101 @@
       padding-top: var(--space-3);
       border-top: 1px solid var(--border);
     }
+
+    /* Save Button & Sync Status Indicators */
+    .header-sync-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .header-sync-pill.saving {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .header-sync-pill.saved {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .header-sync-pill.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .row-save-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-save-mini {
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-save-mini:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .btn-save-mini.dirty {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+    }
+
+    .btn-save-mini.dirty:hover {
+      background: var(--brand-hover);
+    }
+
+    .save-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .save-badge.unsaved {
+      color: #d97706;
+    }
+
+    .save-badge.saving {
+      color: #b45309;
+    }
+
+    .save-badge.saved {
+      color: #059669;
+    }
   </style>
 <style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
 <body>
@@ -1083,9 +1178,12 @@
           </h2>
           <p>แสดงข้อมูลที่รับจากฟอร์มพร้อมหน้าปก ชื่อหนังสือจริง และชื่อผู้แต่ง</p>
         </div>
-        <button type="button" id="btn-toggle-sync" class="btn btn-secondary" style="font-size: 13px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;">
-          ☁️ ตั้งค่าเชื่อมต่อคลาวด์ Google Sheets
-        </button>
+        <div style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
+          <span id="header-sync-pill" class="header-sync-pill" aria-live="polite">⚪ พร้อมบันทึก</span>
+          <button type="button" id="btn-toggle-sync" class="btn btn-secondary" style="font-size: 13px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;">
+            ☁️ ตั้งค่าเชื่อมต่อคลาวด์ Google Sheets
+          </button>
+        </div>
       </div>
 
       <!-- Collapsible Sync Settings Panel -->
@@ -1522,12 +1620,21 @@
         }
       } catch (e) {}
 
+      const headerSyncPill = document.getElementById('header-sync-pill');
+
+      function setHeaderSyncState(state, text) {
+        if (!headerSyncPill) return;
+        headerSyncPill.className = 'header-sync-pill' + (state ? ' ' + state : '');
+        headerSyncPill.textContent = text;
+      }
+
       // Function to test and fetch books from Google Sheets cloud (with Cache-Buster!)
       async function fetchFromCloud() {
         if (!syncUrl) return;
         
         syncStatusDot.style.backgroundColor = '#f59e0b';
         syncStatusText.textContent = 'สถานะ: กำลังเชื่อมต่อกับ Google Sheets...';
+        setHeaderSyncState('saving', '⏳ กำลังโหลดข้อมูล...');
         
         try {
           const cacheBusterUrl = syncUrl + (syncUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
@@ -1540,6 +1647,7 @@
               renderTable();
             } else if (books.length > 0) {
               syncStatusText.textContent = 'สถานะ: 🔄 กำลังซิงค์ข้อมูลในเครื่องขึ้น Google Sheets...';
+              setHeaderSyncState('saving', '⏳ กำลังซิงค์ขึ้นชีต...');
               for (const book of books) {
                 await sendRecordToCloud(book);
               }
@@ -1547,10 +1655,12 @@
             
             syncStatusDot.style.backgroundColor = '#10b981';
             syncStatusText.textContent = 'สถานะ: 🟢 เชื่อมต่อคลาวด์สำเร็จ (ดึงข้อมูลล่าสุดจากชีตสำเร็จ)';
+            setHeaderSyncState('saved', '✓ ซิงค์กับ Google Sheets แล้ว');
           }
         } catch (err) {
           syncStatusDot.style.backgroundColor = '#ef4444';
           syncStatusText.textContent = 'สถานะ: 🔴 เชื่อมต่อคลาวด์ล้มเหลว (ใช้ออฟไลน์ในเครื่องชั่วคราว)';
+          setHeaderSyncState('error', '⚠️ ออฟไลน์ (เซฟในเครื่อง)');
         }
       }
 
@@ -1561,12 +1671,16 @@
       }
 
       async function sendRecordToCloud(record, isDelete = false) {
-        if (!syncUrl) return;
+        if (!syncUrl) {
+          setHeaderSyncState('saved', '✓ บันทึกในเครื่องแล้ว');
+          return true;
+        }
         
         const payload = isDelete 
           ? { action: 'delete', id: record.id }
           : record;
-          
+        
+        setHeaderSyncState('saving', '⏳ กำลังบันทึกลง Google Sheets...');
         try {
           await fetch(syncUrl, {
             method: 'POST',
@@ -1576,8 +1690,12 @@
             },
             body: JSON.stringify(payload)
           });
+          setHeaderSyncState('saved', '✓ บันทึกลง Google Sheets แล้ว');
+          return true;
         } catch (e) {
           console.error("Cloud sync save failed:", e);
+          setHeaderSyncState('error', '⚠️ ซิงค์คลาวด์ไม่สำเร็จ (เซฟในเครื่องแล้ว)');
+          return false;
         }
       }
 
@@ -2283,7 +2401,7 @@
           tdRating.appendChild(starsSpan);
           tr.appendChild(tdRating);
 
-          // 4. Review / Notes
+          // 4. Review / Notes + Explicit Save Button & Status
           const tdNotes = document.createElement('td');
           tdNotes.className = 'review-cell';
           
@@ -2300,6 +2418,37 @@
           notesTextarea.style.background = 'transparent';
           notesTextarea.style.color = 'var(--ink-secondary)';
           notesTextarea.style.resize = 'vertical';
+
+          const rowSaveBar = document.createElement('div');
+          rowSaveBar.className = 'row-save-bar';
+
+          const rowSaveBtn = document.createElement('button');
+          rowSaveBtn.type = 'button';
+          rowSaveBtn.className = 'btn-save-mini';
+          rowSaveBtn.textContent = '💾 บันทึก';
+
+          const rowSaveBadge = document.createElement('span');
+          rowSaveBadge.className = 'save-badge saved';
+          rowSaveBadge.textContent = '✓ บันทึกแล้ว';
+
+          async function commitRowNotes() {
+            const nextNotes = notesTextarea.value.trim();
+            book.notes = nextNotes;
+            rowSaveBtn.classList.remove('dirty');
+            rowSaveBadge.className = 'save-badge saving';
+            rowSaveBadge.textContent = '⏳ กำลังบันทึก...';
+            saveToStorage();
+            renderGrid();
+            const ok = await sendRecordToCloud(book);
+            rowSaveBadge.className = ok ? 'save-badge saved' : 'save-badge unsaved';
+            rowSaveBadge.textContent = ok ? '✓ บันทึกแล้ว' : '⚠️ เซฟในเครื่องแล้ว';
+          }
+
+          notesTextarea.addEventListener('input', () => {
+            rowSaveBtn.classList.add('dirty');
+            rowSaveBadge.className = 'save-badge unsaved';
+            rowSaveBadge.textContent = '● ยังไม่บันทึก';
+          });
           
           notesTextarea.addEventListener('focus', () => {
             notesTextarea.style.borderStyle = 'solid';
@@ -2311,14 +2460,20 @@
             notesTextarea.style.borderStyle = 'dashed';
             notesTextarea.style.borderColor = 'var(--border-strong)';
             notesTextarea.style.background = 'transparent';
-            
-            book.notes = notesTextarea.value.trim();
-            saveToStorage();
-            renderGrid();
-            sendRecordToCloud(book);
+            if (notesTextarea.value.trim() !== (book.notes || '')) {
+              commitRowNotes();
+            }
           });
+
+          rowSaveBtn.addEventListener('click', () => {
+            commitRowNotes();
+          });
+
+          rowSaveBar.appendChild(rowSaveBtn);
+          rowSaveBar.appendChild(rowSaveBadge);
           
           tdNotes.appendChild(notesTextarea);
+          tdNotes.appendChild(rowSaveBar);
           tr.appendChild(tdNotes);
 
           // 5. Timestamp
@@ -2644,6 +2799,36 @@
           notesTextarea.style.resize = 'vertical';
           notesTextarea.style.marginTop = '4px';
 
+          const cardSaveBar = document.createElement('div');
+          cardSaveBar.className = 'row-save-bar';
+
+          const cardSaveBtn = document.createElement('button');
+          cardSaveBtn.type = 'button';
+          cardSaveBtn.className = 'btn-save-mini';
+          cardSaveBtn.textContent = '💾 บันทึก';
+
+          const cardSaveBadge = document.createElement('span');
+          cardSaveBadge.className = 'save-badge saved';
+          cardSaveBadge.textContent = '✓ บันทึกแล้ว';
+
+          async function commitCardNotes() {
+            book.notes = notesTextarea.value.trim();
+            cardSaveBtn.classList.remove('dirty');
+            cardSaveBadge.className = 'save-badge saving';
+            cardSaveBadge.textContent = '⏳ กำลังบันทึก...';
+            saveToStorage();
+            renderTable();
+            const ok = await sendRecordToCloud(book);
+            cardSaveBadge.className = ok ? 'save-badge saved' : 'save-badge unsaved';
+            cardSaveBadge.textContent = ok ? '✓ บันทึกแล้ว' : '⚠️ เซฟในเครื่องแล้ว';
+          }
+
+          notesTextarea.addEventListener('input', () => {
+            cardSaveBtn.classList.add('dirty');
+            cardSaveBadge.className = 'save-badge unsaved';
+            cardSaveBadge.textContent = '● ยังไม่บันทึก';
+          });
+
           notesTextarea.addEventListener('focus', () => {
             notesTextarea.style.borderStyle = 'solid';
             notesTextarea.style.borderColor = 'var(--brand)';
@@ -2654,12 +2839,20 @@
             notesTextarea.style.borderStyle = 'dashed';
             notesTextarea.style.borderColor = 'var(--border-strong)';
             notesTextarea.style.background = 'transparent';
-            book.notes = notesTextarea.value.trim();
-            saveToStorage();
-            renderTable();
-            sendRecordToCloud(book);
+            if (notesTextarea.value.trim() !== (book.notes || '')) {
+              commitCardNotes();
+            }
           });
+
+          cardSaveBtn.addEventListener('click', () => {
+            commitCardNotes();
+          });
+
+          cardSaveBar.appendChild(cardSaveBtn);
+          cardSaveBar.appendChild(cardSaveBadge);
+
           cardBody.appendChild(notesTextarea);
+          cardBody.appendChild(cardSaveBar);
 
           const cardActions = document.createElement('div');
           cardActions.style.display = 'flex';
